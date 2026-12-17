@@ -28,7 +28,8 @@ I built a project that uses machine learning to predict NBA MVP candidates based
 I built a classification model using Logistic Regression to predict the probability that a player's season resulted in an MVP award. To make predictions more accurate, the model uses:
 - Feature engineering to organize player statistics into meaningful season-level data
 - Class balancing to handle the rarity of MVP-winning seasons
-- CalibratedClassifierCV to produce more reliable MVP probability estimates 
+- CalibratedClassifierCV to produce more reliable MVP probability estimates
+- Leave-one-season-out Validation: for each season the model is trained on the other 25 seasons and predicts the held-out one, so no season is ever scored by a model that trained on it 
 
 ## Important Note 
 
@@ -36,5 +37,9 @@ The usage of CalibratedClassifierCV resulted in numbers that look relatively low
 
 ## Results
 
-The model was evaluated by comparing its predictions against historical MVP winners since 2000, resulting in an exact match accuracy of 23.1% and real MVPs in the model's top 5 at a rate of 84.6%
+The model was evaluated with leave-one-season-out validation against the actual MVP winner of each season from 2000-01 to 2025-26 (26 seasons):
 
+Exact match: 34.6% (9 of 26 seasons), the model's top pick was the real MVP
+Top 5: 80.8% (21 of 26 seasons), the real MVP was among the model's five highest-probability players
+
+The model uses only per-game box score stats, so it misses factors like team record and voting narrative.
