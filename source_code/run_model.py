@@ -1,5 +1,5 @@
 from source_code.data_cleaning import load_and_clean_data, load_mvp_history
-from source_code.model_training import label_mvp_winners, train_mvp_model, add_predictions, evaluate_model, add_top5_rank
+from source_code.model_training import label_mvp_winners, train_mvp_model, add_predictions, evaluate_model, add_top5_rank, leave_one_season_out
 
 
 FEATURES = ['ppg', 'rpg', 'apg', 'spg', 'bpg', 'fg_pct', 'fg3_pct', 'ft_pct', 'mpg']
@@ -8,8 +8,7 @@ season_stats = load_and_clean_data()
 mvp_df = load_mvp_history()
 season_stats = label_mvp_winners(season_stats, mvp_df)
 
-model = train_mvp_model(season_stats, FEATURES)
-season_stats = add_predictions(season_stats, model, FEATURES)
+season_stats = leave_one_season_out(season_stats, FEATURES)
 
 comparison, accuracy = evaluate_model(season_stats, mvp_df)
 top5_accuracy = add_top5_rank(season_stats, mvp_df)

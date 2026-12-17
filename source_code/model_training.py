@@ -10,17 +10,27 @@ def label_mvp_winners(season_stats, mvp_df):
     )
     return season_stats
 
+def leave_one_season_out(season_stats, features):
+    season_stats = season_stats.copy()
+    season_stats['mvp_probability'] = 0.0
 
-def train_mvp_model(season_stats, features):
-    X = season_stats[features]
-    y = season_stats['won_mvp']
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+    for season in season_stats['season_year'].unique():
+        is_test = season_stats['season_year'] == season
+        model = train_mvp_model(season_stats[~is_test], features)
+        season_stats.loc[is_test, 'mvp_probability'] = model.predict_proba(
+            season_stats.loc[is_test, features]
+        )[:, 1]
+
+    return season_stats
+
+def train_mvp_model(train_df, features):
+    x = train_df[features]
+    y = train_df['won_mvp']
 
     base_model = LogisticRegression(max_iter=1000, class_weight='balanced')
     
     calibrated_model = CalibratedClassifierCV(base_model, method='sigmoid', cv=5)
-    calibrated_model.fit(X_train, y_train)
-    
+    calibrated_model.fit(x, y)
     return calibrated_model
 
 def add_top5_rank(season_stats, mvp_df):
